@@ -1,3 +1,16 @@
+/**
+ * Main application server entry point.
+ * Sets up Express server with necessary middleware,
+ * establishes database connections, and defines API routes.
+ * 
+ * Features:
+ * - CORS support for cross-origin requests
+ * - Request logging with Morgan
+ * - JSON body parsing
+ * - MongoDB and Redis connections
+ * - Protected and admin API routes
+ */
+
 import express from "express";
 import dotenv from "dotenv";
 import morgan from "morgan";

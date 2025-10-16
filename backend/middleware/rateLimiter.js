@@ -3,6 +3,20 @@ import ApiKey from "../models/ApiKey.js";
 import UsageLog from "../models/UsageLog.js";
 import { checkRateLimit } from "../utils/rateLimitHelper.js";
 
+/**
+ * Rate limiting middleware that enforces request limits based on API keys.
+ * This middleware performs several important functions:
+ * 1. Validates the API key from request headers
+ * 2. Checks per-minute and per-day rate limits using Redis
+ * 3. Handles daily window transitions automatically
+ * 4. Logs request details to MongoDB for analytics
+ * 5. Returns appropriate rate limit responses
+ * 
+ * @param {Object} req - Express request object containing x-api-key header
+ * @param {Object} res - Express response object for sending rate limit status
+ * @param {Function} next - Express next middleware function
+ * @returns {Promise<void>} Calls next() if allowed, returns error response if limited
+ */
 export const rateLimiter = async (req, res, next) => {
   try {
     const apiKeyHeader = req.headers["x-api-key"];
@@ -21,7 +35,7 @@ export const rateLimiter = async (req, res, next) => {
       perDay: keyDoc.perDay
     });
 
-    const minuteKey = `ratelimit:${apiKeyHeader}:minute`;
+    const minuteKey = `ratelimit:${apiKeyHeader}:minute`; 
     const dailyKey = `ratelimit:${apiKeyHeader}:daily`;
     const now = Date.now();
     const minuteWindow = 60_000; // 1 minute in ms
@@ -44,7 +58,7 @@ export const rateLimiter = async (req, res, next) => {
       }
     }
 
-    // Use JavaScript implementation instead of Lua script
+   
     const rateLimitResult = await checkRateLimit(
       redis,
       minuteKey,

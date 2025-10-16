@@ -5,7 +5,14 @@ import { redis } from "../config/redis.js";
 
 const router = express.Router();
 
-// Fetch usage stats per API key
+/**
+ * Get aggregated usage statistics for all API keys.
+ * Performs MongoDB aggregation to calculate total, allowed, and blocked
+ * request counts for each API key. Used by the dashboard for analytics.
+ * 
+ * @route GET /admin/usage
+ * @returns {Array<Object>} Array of API key usage statistics
+ */
 router.get("/usage", async (req, res) => {
   const stats = await UsageLog.aggregate([
     {
@@ -21,7 +28,15 @@ router.get("/usage", async (req, res) => {
   res.json(stats);
 });
 
-// Fetch logs for a specific API key
+/**
+ * Get recent request logs for a specific API key.
+ * Returns the 100 most recent request logs sorted by timestamp,
+ * including request details and rate limit decisions.
+ * 
+ * @route GET /admin/logs/:apiKey
+ * @param {string} apiKey - The API key to fetch logs for
+ * @returns {Array<Object>} Array of request log entries
+ */
 router.get("/logs/:apiKey", async (req, res) => {
   const { apiKey } = req.params;
   const logs = await UsageLog.find({ apiKey })
@@ -30,7 +45,14 @@ router.get("/logs/:apiKey", async (req, res) => {
   res.json(logs);
 });
 
-// Fetch all API keys
+/**
+ * Get all registered API keys and their configurations.
+ * Returns basic information about each API key including
+ * rate limits and owner details. Used for admin dashboard.
+ * 
+ * @route GET /admin/keys
+ * @returns {Array<Object>} Array of API key configurations
+ */
 router.get("/keys", async (req, res) => {
   try {
     const keys = await ApiKey.find({}, { key: 1, owner: 1, perMinute: 1, perDay: 1 });
@@ -41,7 +63,17 @@ router.get("/keys", async (req, res) => {
   }
 });
 
-// Reset limits for a specific API key
+/**
+ * Reset rate limits and logs for a specific API key.
+ * This endpoint:
+ * 1. Clears Redis rate limit data
+ * 2. Removes all usage logs for the API key
+ * Used for troubleshooting and manual intervention.
+ * 
+ * @route POST /admin/reset/:apiKey
+ * @param {string} apiKey - The API key to reset limits for
+ * @returns {Object} Success or failure message
+ */
 router.post("/reset/:apiKey", async (req, res) => {
   const { apiKey } = req.params;
   
